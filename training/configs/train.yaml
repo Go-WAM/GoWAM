@@ -1,0 +1,239 @@
+output_dir: ${oc.env:GOWAM_TRAIN_OUTPUT,./runs/train_f}
+batch_size: 4
+num_workers: 8
+lr_scheduler_type: cosine
+learning_rate: 0.0001
+num_epochs: 10
+max_steps: null
+log_every: 10
+save_every: 2000
+eval_every: 200
+eval_num_inference_steps: 10
+gradient_accumulation_steps: 4
+mixed_precision: bf16
+seed: 42
+max_grad_norm: 1.0
+weight_decay: 0.01
+resume: null
+wandb:
+  enabled: false
+  workspace: null
+  project: fast-wam
+  name: train
+  group: null
+  mode: online
+data:
+  train:
+    _target_: fastwam.datasets.lerobot.robot_video_dataset.RobotVideoDataset
+    dataset_dirs:
+    - ${oc.env:GOWAM_TRAIN_DATA,./data/physical_libero}
+    shape_meta:
+      images:
+      - key: image
+        lerobot_key: image
+        raw_shape:
+        - 3
+        - 256
+        - 256
+        shape:
+        - 3
+        - 224
+        - 224
+      - key: wrist_image
+        lerobot_key: wrist_image
+        raw_shape:
+        - 3
+        - 256
+        - 256
+        shape:
+        - 3
+        - 224
+        - 224
+      action:
+      - key: default
+        lerobot_key: actions
+        raw_shape: 7
+        shape: 7
+      state:
+      - key: default
+        lerobot_key: state
+        raw_shape: 8
+        shape: 8
+    num_frames: 33
+    global_sample_stride: 1
+    action_video_freq_ratio: 4
+    video_size:
+    - 224
+    - 448
+    camera_key: null
+    val_set_proportion: 0.0
+    is_training_set: true
+    skip_padding_as_possible: false
+    concat_multi_camera: horizontal
+    pretrained_norm_stats: ${oc.env:GOWAM_STATS,./checkpoints/libero_plus_best/dataset_stats.json}
+    processor:
+      _target_: fastwam.datasets.lerobot.processors.fastwam_processor.FastWAMProcessor
+      shape_meta:
+        images:
+        - key: image
+          lerobot_key: image
+          raw_shape:
+          - 3
+          - 256
+          - 256
+          shape:
+          - 3
+          - 224
+          - 224
+        - key: wrist_image
+          lerobot_key: wrist_image
+          raw_shape:
+          - 3
+          - 256
+          - 256
+          shape:
+          - 3
+          - 224
+          - 224
+        action:
+        - key: default
+          lerobot_key: actions
+          raw_shape: 7
+          shape: 7
+        state:
+        - key: default
+          lerobot_key: state
+          raw_shape: 8
+          shape: 8
+      num_obs_steps: 33
+      num_output_cameras: 2
+      action_output_dim: 7
+      proprio_output_dim: 8
+      delta_action_dim_mask:
+        default:
+        - true
+        - true
+        - true
+        - true
+        - true
+        - true
+        - false
+      action_state_transforms:
+      - _target_: fastwam.datasets.lerobot.transforms.physical_libero.PhysicalLiberoTransform
+      use_stepwise_action_norm: false
+      norm_default_mode: min/max
+      norm_exception_mode: null
+      action_state_merger:
+        _target_: fastwam.datasets.lerobot.transforms.action_state_merger.ConcatLeftAlign
+      train_transforms:
+      - _target_: fastwam.datasets.lerobot.transforms.image.ToTensor
+      - _target_: torchvision.transforms.Resize
+        size:
+        - 224
+        - 224
+      val_transforms:
+      - _target_: fastwam.datasets.lerobot.transforms.image.ToTensor
+      - _target_: torchvision.transforms.Resize
+        size:
+        - 224
+        - 224
+    text_embedding_cache_dir: ${oc.env:GOWAM_TEXT_CACHE,./data/text_cache}
+    context_len: 128
+    subtask_video_sampling:
+      annotation_path: ${oc.env:GOWAM_ANNOTATIONS,./data/subtask_frame.jsonl}
+      sampling_mode: mixed_4_1_padded
+      fixed_offsets:
+      - 8
+      - 16
+      - 24
+      - 32
+    subtask_instruction:
+      probability: 0.5
+      seed: 42
+    history_context:
+      slots: 4
+      probability: 0.0
+      seed: 20261021
+      exclude_episodes:
+      - 18
+    history_text:
+      probability: 0.5
+      seed: 20261027
+    self_distill_null_context: true
+model:
+  _target_: fastwam.runtime.create_fastwam
+  model_id: Wan-AI/Wan2.2-TI2V-5B
+  tokenizer_model_id: Wan-AI/Wan2.1-T2V-1.3B
+  tokenizer_max_len: 128
+  load_text_encoder: false
+  proprio_dim: 8
+  redirect_common_files: false
+  mot_checkpoint_mixed_attn: false
+  action_dit_pretrained_path: checkpoints/ActionDiT_linear_interp_Wan22_alphascale_1024hdim.pt
+  skip_dit_load_from_pretrain: false
+  history_context:
+    mode: separate_branch
+    latent_dim: 48
+    patch_size:
+    - 1
+    - 2
+    - 2
+    type_embedding: true
+    order_embedding: false
+    gate: null
+    max_order: 5
+    self_distill:
+      enabled: true
+      lambda: 0.5
+      video: true
+  video_dit_config:
+    has_image_input: false
+    patch_size:
+    - 1
+    - 2
+    - 2
+    in_dim: 48
+    hidden_dim: 3072
+    ffn_dim: 14336
+    freq_dim: 256
+    text_dim: 4096
+    out_dim: 48
+    num_heads: 24
+    attn_head_dim: 128
+    num_layers: 30
+    eps: 1.0e-06
+    seperated_timestep: true
+    require_clip_embedding: false
+    require_vae_embedding: false
+    fuse_vae_embedding_in_latents: true
+    use_gradient_checkpointing: false
+    video_attention_mask_mode: first_frame_causal
+    video_type_embedding: true
+    video_time_embedding: false
+    video_time_subtask_only: true
+    action_conditioned: false
+    action_dim: 7
+    action_group_causal_mask_mode: group_diagonal
+    history_cross_attn: true
+  action_dit_config:
+    action_dim: 7
+    hidden_dim: 1024
+    ffn_dim: 4096
+    num_heads: 24
+    attn_head_dim: 128
+    num_layers: 30
+    text_dim: 4096
+    freq_dim: 256
+    eps: 1.0e-06
+    use_gradient_checkpointing: false
+    history_cross_attn: true
+  video_scheduler:
+    train_shift: 5.0
+    infer_shift: 5.0
+    num_train_timesteps: 1000
+  action_scheduler:
+    train_shift: 5.0
+    infer_shift: 5.0
+    num_train_timesteps: 1000
+  loss:
+    lambda_action: 1.0
