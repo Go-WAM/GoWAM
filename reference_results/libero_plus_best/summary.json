@@ -1,0 +1,122 @@
+{
+  "benchmark": "LIBERO-plus",
+  "expected_tasks": 10030,
+  "completed_tasks": 10030,
+  "complete": true,
+  "trials_per_task": 1,
+  "overall": {
+    "tasks": 10030,
+    "successes": 7896,
+    "failures": 2134,
+    "success_rate_pct": 78.72382851445663
+  },
+  "by_suite": {
+    "libero_10": {
+      "tasks": 2519,
+      "successes": 1757,
+      "failures": 762,
+      "success_rate_pct": 69.74990075426757
+    },
+    "libero_goal": {
+      "tasks": 2591,
+      "successes": 1887,
+      "failures": 704,
+      "success_rate_pct": 72.82902354303357
+    },
+    "libero_object": {
+      "tasks": 2518,
+      "successes": 2158,
+      "failures": 360,
+      "success_rate_pct": 85.70293884034949
+    },
+    "libero_spatial": {
+      "tasks": 2402,
+      "successes": 2094,
+      "failures": 308,
+      "success_rate_pct": 87.17735220649459
+    }
+  },
+  "by_category": {
+    "Background Textures": {
+      "tasks": 1076,
+      "successes": 736,
+      "failures": 340,
+      "success_rate_pct": 68.40148698884758
+    },
+    "Camera Viewpoints": {
+      "tasks": 1599,
+      "successes": 899,
+      "failures": 700,
+      "success_rate_pct": 56.22263914946842
+    },
+    "Language Instructions": {
+      "tasks": 1537,
+      "successes": 1433,
+      "failures": 104,
+      "success_rate_pct": 93.23357189329863
+    },
+    "Light Conditions": {
+      "tasks": 1142,
+      "successes": 1087,
+      "failures": 55,
+      "success_rate_pct": 95.18388791593695
+    },
+    "Objects Layout": {
+      "tasks": 1525,
+      "successes": 1254,
+      "failures": 271,
+      "success_rate_pct": 82.22950819672131
+    },
+    "Robot Initial States": {
+      "tasks": 1550,
+      "successes": 1190,
+      "failures": 360,
+      "success_rate_pct": 76.7741935483871
+    },
+    "Sensor Noise": {
+      "tasks": 1601,
+      "successes": 1297,
+      "failures": 304,
+      "success_rate_pct": 81.01186758276077
+    }
+  },
+  "by_difficulty": {
+    "1": {
+      "tasks": 1644,
+      "successes": 1524,
+      "failures": 120,
+      "success_rate_pct": 92.7007299270073
+    },
+    "2": {
+      "tasks": 2202,
+      "successes": 1937,
+      "failures": 265,
+      "success_rate_pct": 87.9654859218892
+    },
+    "3": {
+      "tasks": 2094,
+      "successes": 1752,
+      "failures": 342,
+      "success_rate_pct": 83.6676217765043
+    },
+    "4": {
+      "tasks": 1886,
+      "successes": 1412,
+      "failures": 474,
+      "success_rate_pct": 74.86744432661717
+    },
+    "5": {
+      "tasks": 2083,
+      "successes": 1153,
+      "failures": 930,
+      "success_rate_pct": 55.35285645703313
+    },
+    "None": {
+      "tasks": 121,
+      "successes": 118,
+      "failures": 3,
+      "success_rate_pct": 97.52066115702479
+    }
+  },
+  "category_macro_average_pct": 79.00816503934584
+}

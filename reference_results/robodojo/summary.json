@@ -1,0 +1,17 @@
+{
+  "benchmark": "RoboDojo",
+  "seed": 0,
+  "task_configs": 54,
+  "aggregate_tasks": 42,
+  "episodes": 2100,
+  "successes": 152,
+  "capability_mean_success_rate_pct": 7.25,
+  "capability_mean_score_pct": 10.64,
+  "by_capability_success_rate_pct": {
+    "generalization": 6.0,
+    "precision": 11.0,
+    "long_horizon": 13.75,
+    "memory": 5.0,
+    "open": 0.5
+  }
+}
