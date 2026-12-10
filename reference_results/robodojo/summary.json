@@ -13,5 +13,12 @@
     "long_horizon": 13.75,
     "memory": 5.0,
     "open": 0.5
+  },
+  "by_capability_score_pct": {
+    "generalization": 9.43,
+    "precision": 15.46,
+    "long_horizon": 22.36,
+    "memory": 5.37,
+    "open": 0.6
   }
 }

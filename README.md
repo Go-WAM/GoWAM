@@ -1,72 +1,226 @@
+<div align="center">
+
 # GoWAM
+### World Action Models with Subgoal Imagination
 
-## English
+[![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Checkpoint-LIBERO--Plus-ffcc00.svg)](https://huggingface.co/WhitemainJoey/GoWAM/tree/main/libero_plus)
+[![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Checkpoint-RoboDojo-ffcc00.svg)](https://huggingface.co/WhitemainJoey/GoWAM/tree/main/robodojo)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-GoWAM learns world-action policies with subgoal supervision, visual memory, and self-distillation. This repository contains model code, training recipes, and evaluation tools for LIBERO-Plus and RoboDojo.
+<img src="assets/teaser.png" alt="GoWAM subgoal imagination, simulation benchmarks, and real-world manipulation" width="100%">
 
-### Highlights
+</div>
 
-- **Subgoal supervision:** intermediate visual targets and subtask instructions guide training.
-- **Visual memory:** a separate cross-attention branch provides history context during training.
-- **Self-distillation:** the model transfers memory-conditioned predictions to a task-only policy.
+**GoWAM** is a goal-aware world action model for long-horizon robot manipulation.
+It combines short-horizon future-frame prediction with subtask completion-state
+supervision, subtask-structured historical memory, and joint video–action
+self-distillation. At inference, the policy predicts action chunks from the
+current observation, robot state, and task instruction.
 
-### Contents
+This repository provides GoWAM model code, training recipes, and evaluation
+tools for **LIBERO-Plus** and **RoboDojo**. Both checkpoints and their normalization
+statistics are hosted in [WhitemainJoey/GoWAM](https://huggingface.co/WhitemainJoey/GoWAM).
 
-[Model assets](#model-assets-and-checkpoints) · [Environment](#environment) · [Data and training](#data-and-training) · [Evaluation](#evaluation) · [Results](#results)
+<a id="contents"></a>
+## 📚 Contents
 
-### Model assets and checkpoints
+- [✨ Highlights](#highlights)
+- [🗂️ Repository Layout](#repository-layout)
+- [⚙️ Environment](#environment)
+- [📦 Model Assets & Checkpoints](#model-assets-and-checkpoints)
+- [🧩 Data Preparation](#data-preparation)
+- [🚀 Training](#training)
+- [🧪 LIBERO-Plus Evaluation](#libero-plus-evaluation)
+- [🧪 RoboDojo Evaluation](#robodojo-evaluation)
+- [📊 Results](#results)
+- [🙏 Acknowledgements](#acknowledgements)
+- [📄 License](#license)
 
-| Benchmark | Model repository | Local directory |
-|---|---|---|
+<a id="highlights"></a>
+## ✨ Highlights
+
+- **Subgoal-guided visual supervision.** Jointly predicting short-horizon future
+  frames and subtask completion states connects local dynamics with task goals.
+- **Subtask-structured historical memory.** Visual context from completed
+  subtasks supplies task-progress information during training.
+- **Joint video–action self-distillation.** Memory-conditioned predictions guide
+  a shared-weight student through both video and action objectives.
+- **Memory-free action inference.** The student predicts actions directly,
+  without historical memory, subgoal generation, or future video rollout.
+
+<div align="center">
+  <img src="assets/model_arch.png" alt="GoWAM training with shared-weight memory-conditioned and memory-free pathways, and action-only inference" width="100%">
+</div>
+
+Training uses subgoal imagination and historical context to teach task progress;
+deployment uses the memory-free student pathway. The figures above are from the
+GoWAM paper. The teaser's LIBERO-Plus baseline is our Fast-WAM reproduction.
+
+<a id="repository-layout"></a>
+## 🗂️ Repository Layout
+
+```text
+GoWAM/
+├── assets/                    # Paper teaser and model overview
+├── src/fastwam/               # LIBERO-Plus inference model
+├── training/                  # LIBERO-Plus training model and recipe
+├── robodojo/                  # RoboDojo model, training, and policy adapter
+├── experiments/libero/        # LIBERO-Plus simulator interface and workers
+├── scripts/                   # Model downloads, evaluation, and result checks
+├── docs/                      # Data, model, training, and evaluation guides
+├── manifests/                 # Model checksums and benchmark settings
+├── model_assets/              # Normalization statistics
+└── reference_results/         # Task outcomes and benchmark summaries
+```
+
+<a id="environment"></a>
+## ⚙️ Environment
+
+Use separate environments for the two benchmarks. Run the installation commands
+from the repository root.
+
+### LIBERO-Plus — Python 3.11
+
+```bash
+conda create -n gowam-libero python=3.11 -y
+conda activate gowam-libero
+pip install -U pip setuptools wheel
+pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cu128
+pip install -e '.[sim]'
+```
+
+Install [LIBERO-Plus](https://github.com/sylvestf/LIBERO-plus) at commit
+`4976dc30028e805ff8094b55501d532c48fec182`, including its simulation assets.
+System dependencies include EGL/OpenGL and ImageMagick/Wand. See the
+[environment and protocol guide](docs/REPRODUCE.md).
+
+### RoboDojo policy — Python 3.10
+
+```bash
+conda create -n gowam-robodojo python=3.10 -y
+conda activate gowam-robodojo
+pip install -U pip setuptools wheel
+pip install -e './robodojo[policy]' --extra-index-url https://download.pytorch.org/whl/cu128
+```
+
+Prepare the Isaac Sim 5.1 client environment and benchmark assets using the
+[RoboDojo installation guide](https://robodojo-benchmark.com/doc/usage/install-and-download/).
+The benchmark checkout and adapter setup are described in
+[RoboDojo evaluation](docs/ROBODOJO.md).
+
+<a id="model-assets-and-checkpoints"></a>
+## 📦 Model Assets & Checkpoints
+
+GoWAM uses the Wan VAE, text encoder, and tokenizer together with a
+benchmark-specific GoWAM checkpoint and normalization statistics. Training also
+uses the Wan video DiT and an ActionDiT initialization.
+
+### Wan Base Components
+
+Obtain the VAE and text encoder from
+[Wan2.2-TI2V-5B](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B) and the tokenizer
+from [Wan2.1-T2V-1.3B](https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B).
+Arrange the inference assets as follows:
+
+```text
+wan_models/
+└── Wan-AI/
+    ├── Wan2.2-TI2V-5B/
+    │   ├── Wan2.2_VAE.pth
+    │   └── models_t5_umt5-xxl-enc-bf16.pth
+    └── Wan2.1-T2V-1.3B/google/umt5-xxl/
+        ├── tokenizer_config.json
+        ├── spiece.model
+        ├── special_tokens_map.json
+        └── tokenizer.json
+```
+
+Pass this directory as `--wan-root` when evaluating. See
+[Model files](docs/MODELS.md) for checksums and loading details.
+
+### GoWAM Checkpoints
+
+| Benchmark | Hugging Face checkpoint | Local directory |
+| --- | --- | --- |
 | LIBERO-Plus | [GoWAM/libero_plus](https://huggingface.co/WhitemainJoey/GoWAM/tree/main/libero_plus) | `checkpoints/libero_plus_best/` |
 | RoboDojo | [GoWAM/robodojo](https://huggingface.co/WhitemainJoey/GoWAM/tree/main/robodojo) | `checkpoints/robodojo/` |
 
-Both models are hosted in [WhitemainJoey/GoWAM](https://huggingface.co/WhitemainJoey/GoWAM), under `libero_plus/` and `robodojo/`. Each model uses `model.pt` and its matching `dataset_stats.json`. Download from the repository root:
+Each directory contains `model.pt` and its matching `dataset_stats.json`.
+Download them from the repository root:
 
 ```bash
 python scripts/download_models.py --benchmark libero-plus --output checkpoints/libero_plus_best
 python scripts/download_models.py --benchmark robodojo --output checkpoints/robodojo
 ```
 
-The download tool checks file sizes and SHA256 checksums. Prepare the Wan VAE, text encoder, and tokenizer as shown in [Model files](docs/MODELS.md).
+The downloader checks file sizes and SHA256 checksums using
+[`manifests/model_downloads.json`](manifests/model_downloads.json).
 
-### Environment
+### ActionDiT Initialization
 
-Use separate environments for the two benchmarks.
+For training, generate the ActionDiT backbone from the Wan video DiT. Follow the
+initialization commands in the [LIBERO-Plus training guide](training/README.md)
+or [RoboDojo training guide](robodojo/README.md), then precompute text embeddings
+for the selected dataset.
 
-**LIBERO-Plus — Python 3.11**
+<a id="data-preparation"></a>
+## 🧩 Data Preparation
+
+Training uses LeRobot trajectories, subtask annotations, normalization
+statistics, and cached text embeddings.
+
+| Benchmark | Dataset | Format | Preparation |
+| --- | --- | --- | --- |
+| LIBERO-Plus | [physical-intelligence/libero](https://huggingface.co/datasets/physical-intelligence/libero) | LeRobot v2.0, 10 FPS | [Download, fields, and annotations](docs/LIBERO_DATA.md) |
+| RoboDojo | [RoboDojo EE16](https://huggingface.co/datasets/RoboDojo-Benchmark/RoboDojo/tree/main/data/RoboDojo_ee_lerobot_v30_video) | LeRobot v3.0, 25 FPS | [Download and training view](docs/ROBODOJO_DATA.md) |
+
+The guides include pinned dataset revisions, annotation examples, and the
+environment variables used by the training recipes.
+
+<a id="training"></a>
+## 🚀 Training
+
+Both recipes use a global batch size of 128, 10 epochs, learning rate `1e-4`,
+and distillation weight `0.5`.
+
+### LIBERO-Plus
+
+After preparing the dataset, model initialization, and text embeddings, launch
+from the `training` directory:
 
 ```bash
-conda create -n gowam-libero python=3.11 -y
-conda activate gowam-libero
-pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cu128
-pip install -e '.[sim]'
+cd training
+PYTHONPATH=src python -m accelerate.commands.launch \
+  --config_file scripts/accelerate_configs/accelerate_zero1_ds.yaml \
+  --num_processes 8 --main_process_port 29710 scripts/train.py
 ```
 
-Install [LIBERO-Plus](https://github.com/sylvestf/LIBERO-plus) at commit `4976dc30028e805ff8094b55501d532c48fec182`, including its simulation assets. System dependencies include EGL/OpenGL and ImageMagick/Wand. See [LIBERO-Plus evaluation](docs/REPRODUCE.md).
+This recipe uses eight GPUs, four samples per GPU, and four accumulation steps.
+See [LIBERO-Plus training](training/README.md) for preparation and checkpoint evaluation.
 
-**RoboDojo policy — Python 3.10**
+### RoboDojo
+
+On each of four 8-GPU nodes, set `NODE_RANK` to 0–3 and `MASTER_ADDR` to the
+first node's address. Launch from the `robodojo` directory:
 
 ```bash
-conda create -n gowam-robodojo python=3.10 -y
-conda activate gowam-robodojo
-pip install -e './robodojo[policy]' --extra-index-url https://download.pytorch.org/whl/cu128
+cd robodojo
+PYTHONPATH=src python -m accelerate.commands.launch \
+  --config_file scripts/accelerate_configs/accelerate_zero1_ds.yaml \
+  --num_machines 4 --num_processes 32 --machine_rank "$NODE_RANK" \
+  --deepspeed_multinode_launcher standard --same_network \
+  --main_process_ip "$MASTER_ADDR" --main_process_port 29710 scripts/train.py
 ```
 
-Install the Isaac Sim 5.1 client environment and benchmark assets using the [RoboDojo installation guide](https://robodojo-benchmark.com/doc/usage/install-and-download/). Checkout revision and adapter setup are listed in [RoboDojo evaluation](docs/ROBODOJO.md).
+This recipe uses 32 GPUs, four samples per GPU, and one accumulation step.
+See [RoboDojo training](robodojo/README.md) for data preparation, initialization,
+and text-cache commands.
 
-### Data and training
+<a id="libero-plus-evaluation"></a>
+## 🧪 LIBERO-Plus Evaluation
 
-Training uses LeRobot datasets, subtask annotations, and cached text embeddings. The benchmark-specific guides describe the data layout, initialization assets, and launch commands:
-
-- [LIBERO training data](docs/LIBERO_DATA.md) and [training](training/README.md)
-- [RoboDojo training data](docs/ROBODOJO_DATA.md) and [training](robodojo/README.md)
-
-### Evaluation
-
-Run these commands from the repository root. Replace `/path/to/...` with local paths.
-
-**LIBERO-Plus**
+Activate `gowam-libero`. Run evaluation commands from the repository root,
+replacing `/path/to/...` with local paths.
 
 ```bash
 # Evaluate one task on one GPU.
@@ -80,172 +234,85 @@ python scripts/evaluate.py --mode full \
   --libero-root /path/to/LIBERO-plus --output /path/to/libero_full
 ```
 
-The full run writes `comparison.json`. Add `--resume` to continue from completed task results. CPU file checks and protocol settings are described in [the evaluation guide](docs/REPRODUCE.md).
+The full run writes `comparison.json`. Add `--resume` to reuse completed task
+results. The [evaluation guide](docs/REPRODUCE.md) lists CPU file checks,
+benchmark settings, and result aggregation commands.
 
-**RoboDojo**
+<a id="robodojo-evaluation"></a>
+## 🧪 RoboDojo Evaluation
 
-Install the policy adapter into your RoboDojo checkout:
+Activate `gowam-robodojo`. Install the policy adapter into your
+[RoboDojo checkout](docs/ROBODOJO.md), then run evaluation from the GoWAM root:
 
 ```bash
 python robodojo/install_policy.py --robodojo-root /path/to/RoboDojo
-```
 
-Then evaluate one episode:
-
-```bash
+# Evaluate one episode.
 python scripts/evaluate_robodojo.py --mode smoke \
+  --robodojo-root /path/to/RoboDojo --model-dir checkpoints/robodojo \
+  --wan-root /path/to/wan_models --policy-env gowam-robodojo --eval-env RoboDojo
+
+# Evaluate the full benchmark on eight GPUs.
+python scripts/evaluate_robodojo.py --mode full --gpu-ids 0,1,2,3,4,5,6,7 \
   --robodojo-root /path/to/RoboDojo --model-dir checkpoints/robodojo \
   --wan-root /path/to/wan_models --policy-env gowam-robodojo --eval-env RoboDojo
 ```
 
-For the full benchmark, use `--mode full --gpu-ids 0,1,2,3,4,5,6,7`. The runner evaluates 54 task configurations with their native episode counts and writes results under the RoboDojo checkout. See [RoboDojo evaluation](docs/ROBODOJO.md) for setup and result aggregation.
+The full run evaluates 54 task configurations covering 42 tasks and 2,100
+episodes with seed 0. Results are written under `RoboDojo/eval_result/` and
+`RoboDojo/smoke_results/`. See [RoboDojo evaluation](docs/ROBODOJO.md) for
+configuration and metric aggregation.
 
-### Results
+<a id="results"></a>
+## 📊 Results
 
-| Benchmark | Success rate (%) | Evaluation |
-|---|---:|---|
-| LIBERO-Plus | **78.72** | 10,030 tasks, one trial per task |
-| RoboDojo | **7.25** | Mean across five capability dimensions, seed 0 |
+### LIBERO-Plus Success Rate
 
-LIBERO-Plus: Spatial **87.18**, Object **85.70**, Goal **72.83**, Long **69.75**. RoboDojo: 42 tasks, 54 configurations, 2,100 episodes. Numeric reference results are in `reference_results/`.
+Success rates (%) over 10,030 tasks, with one trial per task.
+Total is weighted by the number of tasks in each suite.
 
-### Repository layout
+| Method | Spatial | Object | Goal | Long | Total |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **GoWAM** | **87.18** | **85.70** | **72.83** | **69.75** | **78.72** |
 
-| Directory | Contents |
-|---|---|
-| `src/fastwam/` | LIBERO-Plus inference model |
-| `training/` | LIBERO-Plus training model and recipe |
-| `robodojo/` | RoboDojo model, training recipe, and policy adapter |
-| `experiments/libero/` | LIBERO-Plus simulator interface and workers |
-| `scripts/` | Model downloads and evaluation commands |
-| `manifests/` | Model checksums and benchmark settings |
-| `model_assets/` | Normalization statistics |
-| `reference_results/` | Task outcomes and benchmark summaries |
+Performance across the seven perturbation dimensions:
 
-### Acknowledgements
+| Method | Camera | Robot | Language | Light | Background | Noise | Layout |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **GoWAM** | 56.22 | 76.77 | 93.23 | 95.18 | 68.40 | 81.01 | 82.23 |
 
-Built on [FastWAM](https://github.com/yuantianyuan01/FastWAM), [LIBERO-Plus](https://github.com/sylvestf/LIBERO-plus), [RoboDojo](https://github.com/RoboDojo-Benchmark/RoboDojo), and [XPolicyLab](https://github.com/XPolicyLab/XPolicyLab). See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+The run completed all 10,030 tasks, with **7,896 successes**.
+See the [summary](reference_results/libero_plus_best/summary.json) and
+[task outcomes](reference_results/libero_plus_best/tasks.csv).
 
----
+### RoboDojo Score and Success Rate
 
-## 中文
+Each cell reports **Score / Success Rate (%)** for seed 0. Score measures
+partial task completion on a 0–100 scale; success rate measures full task
+completion. Generalization combines each task's 25 standard and 25 randomized
+episodes. Metrics are averaged over tasks within each capability, then equally
+over the five capabilities.
 
-GoWAM 通过子目标监督、视觉记忆和自蒸馏学习世界动作策略。本仓库提供 LIBERO-Plus 和 RoboDojo 的模型代码、训练配方及评测工具。
+| Method | Generalization | Precision | Long-Horizon | Memory | Open | Average |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **GoWAM** | 9.43 / 6.00 | 15.46 / 11.00 | 22.36 / 13.75 | 5.37 / 5.00 | 0.60 / 0.50 | **10.64 / 7.25** |
 
-### 方法特点
+The run covers **42 tasks, 54 configurations, and 2,100 episodes**.
+See the [summary](reference_results/robodojo/summary.json) and
+[per-configuration outcomes](reference_results/robodojo/tasks.csv).
 
-- **子目标监督：**通过中间视觉目标和子任务指令指导训练。
-- **视觉记忆：**独立的交叉注意力分支在训练时提供历史上下文。
-- **自蒸馏：**将带记忆分支的预测传递给仅使用任务指令的策略。
+<a id="acknowledgements"></a>
+## 🙏 Acknowledgements
 
-### 模型文件与权重
+GoWAM builds on [FastWAM](https://github.com/yuantianyuan01/FastWAM),
+[LIBERO-Plus](https://github.com/sylvestf/LIBERO-plus),
+[RoboDojo](https://github.com/RoboDojo-Benchmark/RoboDojo), and
+[XPolicyLab](https://github.com/XPolicyLab/XPolicyLab). We thank their authors and
+contributors for the model code, datasets, simulators, and evaluation tools.
+The documentation layout follows [AHA-WAM](https://github.com/serene-sivy/AHA-WAM).
 
-| Benchmark | 模型仓库 | 本地目录 |
-|---|---|---|
-| LIBERO-Plus | [GoWAM/libero_plus](https://huggingface.co/WhitemainJoey/GoWAM/tree/main/libero_plus) | `checkpoints/libero_plus_best/` |
-| RoboDojo | [GoWAM/robodojo](https://huggingface.co/WhitemainJoey/GoWAM/tree/main/robodojo) | `checkpoints/robodojo/` |
+<a id="license"></a>
+## 📄 License
 
-两个模型保存在 [WhitemainJoey/GoWAM](https://huggingface.co/WhitemainJoey/GoWAM) 的 `libero_plus/` 和 `robodojo/` 子目录中，分别使用 `model.pt` 和配套的 `dataset_stats.json`。在仓库根目录下载：
-
-```bash
-python scripts/download_models.py --benchmark libero-plus --output checkpoints/libero_plus_best
-python scripts/download_models.py --benchmark robodojo --output checkpoints/robodojo
-```
-
-下载程序会检查文件大小和 SHA256。Wan VAE、文本编码器及 tokenizer 的准备方法见[模型说明](docs/MODELS.md)。
-
-### 环境
-
-两个 benchmark 分别使用独立环境。
-
-**LIBERO-Plus — Python 3.11**
-
-```bash
-conda create -n gowam-libero python=3.11 -y
-conda activate gowam-libero
-pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cu128
-pip install -e '.[sim]'
-```
-
-安装固定版本 `4976dc30028e805ff8094b55501d532c48fec182` 的 [LIBERO-Plus](https://github.com/sylvestf/LIBERO-plus) 及仿真资源。系统依赖包括 EGL/OpenGL 和 ImageMagick/Wand，详见[评测说明](docs/REPRODUCE.md)。
-
-**RoboDojo 策略 — Python 3.10**
-
-```bash
-conda create -n gowam-robodojo python=3.10 -y
-conda activate gowam-robodojo
-pip install -e './robodojo[policy]' --extra-index-url https://download.pytorch.org/whl/cu128
-```
-
-按 [RoboDojo 安装说明](https://robodojo-benchmark.com/doc/usage/install-and-download/) 准备 Isaac Sim 5.1 客户端环境和仿真资源。源码版本及适配器安装方法见 [RoboDojo 评测说明](docs/ROBODOJO.md)。
-
-### 数据与训练
-
-训练使用 LeRobot 数据、子任务标注和文本嵌入缓存。数据布局、初始化模型及启动命令见：
-
-- [LIBERO 数据准备](docs/LIBERO_DATA.md)与[训练说明](training/README.md)
-- [RoboDojo 数据准备](docs/ROBODOJO_DATA.md)与[训练说明](robodojo/README.md)
-
-### 评测
-
-在仓库根目录执行以下命令，将 `/path/to/...` 替换为本地路径。
-
-**LIBERO-Plus**
-
-```bash
-# 单卡评测一个任务。
-python scripts/evaluate.py --mode smoke \
-  --checkpoint checkpoints/libero_plus_best/model.pt --wan-root /path/to/wan_models \
-  --libero-root /path/to/LIBERO-plus --output /path/to/libero_smoke
-
-# 八卡评测全部 10,030 项任务。
-python scripts/evaluate.py --mode full \
-  --checkpoint checkpoints/libero_plus_best/model.pt --wan-root /path/to/wan_models \
-  --libero-root /path/to/LIBERO-plus --output /path/to/libero_full
-```
-
-全量评测生成 `comparison.json`；加 `--resume` 继续已中断的运行，复用完成的任务结果。CPU 文件检查与协议参数见[评测说明](docs/REPRODUCE.md)。
-
-**RoboDojo**
-
-先将策略适配器安装到自己的 RoboDojo 目录：
-
-```bash
-python robodojo/install_policy.py --robodojo-root /path/to/RoboDojo
-```
-
-再评测一个 episode：
-
-```bash
-python scripts/evaluate_robodojo.py --mode smoke \
-  --robodojo-root /path/to/RoboDojo --model-dir checkpoints/robodojo \
-  --wan-root /path/to/wan_models --policy-env gowam-robodojo --eval-env RoboDojo
-```
-
-全量评测改用 `--mode full --gpu-ids 0,1,2,3,4,5,6,7`。程序按各任务原生 episode 数执行54项配置，结果保存在 RoboDojo 目录中。环境配置及汇总命令见 [RoboDojo 评测说明](docs/ROBODOJO.md)。
-
-### 结果
-
-| Benchmark | 成功率（%） | 评测设置 |
-|---|---:|---|
-| LIBERO-Plus | **78.72** | 10,030项任务，每项一次 |
-| RoboDojo | **7.25** | 五类能力成功率的均值，seed 0 |
-
-LIBERO-Plus：Spatial **87.18**、Object **85.70**、Goal **72.83**、Long **69.75**。RoboDojo 覆盖42项任务、54项配置和2,100个 episode。逐任务数值及汇总位于 `reference_results/`。
-
-### 目录
-
-| 目录 | 内容 |
-|---|---|
-| `src/fastwam/` | LIBERO-Plus 推理模型 |
-| `training/` | LIBERO-Plus 训练模型与配方 |
-| `robodojo/` | RoboDojo 模型、训练配方和策略适配器 |
-| `experiments/libero/` | LIBERO-Plus 仿真接口与 worker |
-| `scripts/` | 模型下载与评测命令 |
-| `manifests/` | 模型校验值和评测参数 |
-| `model_assets/` | 归一化统计 |
-| `reference_results/` | 逐任务结果和汇总 |
-
-### 致谢
-
-项目基于 [FastWAM](https://github.com/yuantianyuan01/FastWAM)、[LIBERO-Plus](https://github.com/sylvestf/LIBERO-plus)、[RoboDojo](https://github.com/RoboDojo-Benchmark/RoboDojo) 和 [XPolicyLab](https://github.com/XPolicyLab/XPolicyLab)。许可见 [LICENSE](LICENSE) 和[第三方声明](THIRD_PARTY_NOTICES.md)。
+This repository uses the [MIT License](LICENSE). Third-party code retains its
+original licenses; see [Third-party notices](THIRD_PARTY_NOTICES.md).
