@@ -6,10 +6,10 @@
 
 | Benchmark | Hugging Face repository | Local checkpoint |
 |---|---|---|
-| LIBERO-Plus | [GoWAM-LIBERO-Plus](https://huggingface.co/WhitemainJoey/GoWAM-LIBERO-Plus) | `checkpoints/libero_plus_best/model.pt` |
-| RoboDojo | [GoWAM-RoboDojo](https://huggingface.co/WhitemainJoey/GoWAM-RoboDojo) | `checkpoints/robodojo/model.pt` |
+| LIBERO-Plus | [GoWAM/libero_plus](https://huggingface.co/WhitemainJoey/GoWAM/tree/main/libero_plus) | `checkpoints/libero_plus_best/model.pt` |
+| RoboDojo | [GoWAM/robodojo](https://huggingface.co/WhitemainJoey/GoWAM/tree/main/robodojo) | `checkpoints/robodojo/model.pt` |
 
-Use `scripts/download_models.py` to download each checkpoint with its matching statistics. Model checksums are listed in `manifests/model_downloads.json`.
+Both checkpoints share the [WhitemainJoey/GoWAM](https://huggingface.co/WhitemainJoey/GoWAM) repository, in the `libero_plus/` and `robodojo/` subdirectories. Use `scripts/download_models.py` to download each checkpoint with its matching statistics. The tool places `model.pt` and `dataset_stats.json` directly in the requested output directory. Model checksums are listed in `manifests/model_downloads.json`.
 
 
 | File | Purpose |
@@ -41,7 +41,7 @@ Pass `wan_models` as `--wan-root`. The evaluator checks these files against `man
 
 ### GoWAM 权重
 
-LIBERO-Plus 与 RoboDojo 使用独立的模型仓库、权重及归一化文件，仓库链接见上方。使用 `scripts/download_models.py` 分别下载，校验值位于 `manifests/model_downloads.json`；RoboDojo 的本地目录为 `checkpoints/robodojo/`，归一化文件也附在 `model_assets/robodojo/`。
+LIBERO-Plus 与 RoboDojo 的权重和配套归一化文件统一保存在 WhitemainJoey/GoWAM，分别位于 `libero_plus/` 和 `robodojo/` 子目录，链接见上方。下载程序将 `model.pt` 和 `dataset_stats.json` 直接放在指定输出目录。使用 `scripts/download_models.py` 分别下载，校验值位于 `manifests/model_downloads.json`；RoboDojo 的本地目录为 `checkpoints/robodojo/`，归一化文件也附在 `model_assets/robodojo/`。
 
 
 | 文件 | 用途 |

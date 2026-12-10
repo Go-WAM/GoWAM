@@ -18,10 +18,10 @@ GoWAM learns world-action policies with subgoal supervision, visual memory, and 
 
 | Benchmark | Model repository | Local directory |
 |---|---|---|
-| LIBERO-Plus | [WhitemainJoey/GoWAM-LIBERO-Plus](https://huggingface.co/WhitemainJoey/GoWAM-LIBERO-Plus) | `checkpoints/libero_plus_best/` |
-| RoboDojo | [WhitemainJoey/GoWAM-RoboDojo](https://huggingface.co/WhitemainJoey/GoWAM-RoboDojo) | `checkpoints/robodojo/` |
+| LIBERO-Plus | [GoWAM/libero_plus](https://huggingface.co/WhitemainJoey/GoWAM/tree/main/libero_plus) | `checkpoints/libero_plus_best/` |
+| RoboDojo | [GoWAM/robodojo](https://huggingface.co/WhitemainJoey/GoWAM/tree/main/robodojo) | `checkpoints/robodojo/` |
 
-Each model uses `model.pt` and its matching `dataset_stats.json`. Download from the repository root:
+Both models are hosted in [WhitemainJoey/GoWAM](https://huggingface.co/WhitemainJoey/GoWAM), under `libero_plus/` and `robodojo/`. Each model uses `model.pt` and its matching `dataset_stats.json`. Download from the repository root:
 
 ```bash
 python scripts/download_models.py --benchmark libero-plus --output checkpoints/libero_plus_best
@@ -142,10 +142,10 @@ GoWAM 通过子目标监督、视觉记忆和自蒸馏学习世界动作策略�
 
 | Benchmark | 模型仓库 | 本地目录 |
 |---|---|---|
-| LIBERO-Plus | [WhitemainJoey/GoWAM-LIBERO-Plus](https://huggingface.co/WhitemainJoey/GoWAM-LIBERO-Plus) | `checkpoints/libero_plus_best/` |
-| RoboDojo | [WhitemainJoey/GoWAM-RoboDojo](https://huggingface.co/WhitemainJoey/GoWAM-RoboDojo) | `checkpoints/robodojo/` |
+| LIBERO-Plus | [GoWAM/libero_plus](https://huggingface.co/WhitemainJoey/GoWAM/tree/main/libero_plus) | `checkpoints/libero_plus_best/` |
+| RoboDojo | [GoWAM/robodojo](https://huggingface.co/WhitemainJoey/GoWAM/tree/main/robodojo) | `checkpoints/robodojo/` |
 
-每个模型使用 `model.pt` 和配套的 `dataset_stats.json`。在仓库根目录下载：
+两个模型保存在 [WhitemainJoey/GoWAM](https://huggingface.co/WhitemainJoey/GoWAM) 的 `libero_plus/` 和 `robodojo/` 子目录中，分别使用 `model.pt` 和配套的 `dataset_stats.json`。在仓库根目录下载：
 
 ```bash
 python scripts/download_models.py --benchmark libero-plus --output checkpoints/libero_plus_best
