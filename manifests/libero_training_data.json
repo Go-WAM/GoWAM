@@ -1,0 +1,14 @@
+{
+  "repo_id": "physical-intelligence/libero",
+  "revision": "a4336d589d589045d1c56423ffdf3b88a0e19b1f",
+  "codebase_version": "v2.0",
+  "fps": 10,
+  "episodes": 1693,
+  "frames": 273465,
+  "tasks": 40,
+  "metadata_sha256": {
+    "meta/info.json": "77c0da93c67960bac803a8ea25dabf380d752c26c1d91c54151121dd10e7d82f",
+    "meta/episodes.jsonl": "0479a2ced6117700e4638a1da54dccd9f60ae5f47485ea6d91390c869befcf08",
+    "meta/tasks.jsonl": "e72ef3cf7ca7a3abe70b3e142a0d1acf2719d2a3f27598869092cc4f1762bb99"
+  }
+}

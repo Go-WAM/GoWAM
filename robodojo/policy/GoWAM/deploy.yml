@@ -1,0 +1,24 @@
+policy_name: GoWAM
+protocol: ws
+eval_batch: false
+
+port: null
+host: localhost
+bench_name: null
+task_name: null
+ckpt_name: null
+env_cfg_type: null
+action_type: null
+action_dim: null
+seed: null
+
+run_dir: null
+checkpoint_path: null
+dataset_stats_path: null
+
+device: cuda:0
+replan_steps: 24
+num_inference_steps: 10
+sigma_shift: null
+default_instruction: follow the instruction
+allow_dummy_policy: false

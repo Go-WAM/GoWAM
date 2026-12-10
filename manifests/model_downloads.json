@@ -1,0 +1,28 @@
+{
+  "libero-plus": {
+    "repo_id": "WhitemainJoey/GoWAM-LIBERO-Plus",
+    "files": {
+      "model.pt": {
+        "bytes": 13554446969,
+        "sha256": "8caf09f5dc4bcdb90da0008060c81918aa6ff719d49c2a99a3b339978662079d"
+      },
+      "dataset_stats.json": {
+        "bytes": 40902,
+        "sha256": "fca02dacec484ee3a9fc9ae87674eff8a28b83335d72762455520c92c955034f"
+      }
+    }
+  },
+  "robodojo": {
+    "repo_id": "WhitemainJoey/GoWAM-RoboDojo",
+    "files": {
+      "model.pt": {
+        "bytes": 13554549561,
+        "sha256": "65e34ec9f6bc228313c754f3200caa68eadff3e07fa3610dbd026b1d7c2d41c9"
+      },
+      "dataset_stats.json": {
+        "bytes": 101979,
+        "sha256": "486ead583e410ad43c402d66ff0c0b38f250b5dba1939cf704b81700c56506be"
+      }
+    }
+  }
+}

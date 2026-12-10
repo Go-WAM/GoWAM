@@ -1,0 +1,46 @@
+{
+  "model": "gowam_libero_plus_best",
+  "recipe": "F",
+  "repository": "https://github.com/Go-WAM/GoWAM",
+  "weight_download_url": null,
+  "checkpoint": {
+    "filename": "model.pt",
+    "bytes": 13554446969,
+    "sha256": "8caf09f5dc4bcdb90da0008060c81918aa6ff719d49c2a99a3b339978662079d",
+    "step": 21350
+  },
+  "normalization": {
+    "filename": "dataset_stats.json",
+    "sha256": "fca02dacec484ee3a9fc9ae87674eff8a28b83335d72762455520c92c955034f"
+  },
+  "training_only_components": [
+    "history_branch",
+    "history_encoder"
+  ],
+  "benchmark": {
+    "repository": "https://github.com/sylvestf/LIBERO-plus",
+    "commit": "4976dc30028e805ff8094b55501d532c48fec182",
+    "asset_sha256": "96764a4bfbdaea98d4411598caeab235458318fe0f549611b93d1a323027b3cf",
+    "suite_tasks": {
+      "libero_spatial": 2402,
+      "libero_object": 2518,
+      "libero_goal": 2591,
+      "libero_10": 2519
+    },
+    "seed": 10000,
+    "trials_per_task": 1,
+    "rng_mode": "global_per_worker",
+    "env_seed": false,
+    "settle_steps": 30,
+    "replan_steps": 10,
+    "denoise_steps": 10,
+    "sigma_shift": 5.0,
+    "canonical_gpus": 8
+  },
+  "reference_result": {
+    "successes": 7896,
+    "tasks": 10030,
+    "success_rate_pct": 78.72382851445663
+  },
+  "training_seed": 42
+}
