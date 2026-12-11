@@ -1,6 +1,7 @@
 <div align="center">
 
-# GoWAM
+<img src="assets/gowam-title.svg" alt="GoWAM" width="360">
+
 ### World Action Models with Subgoal Imagination
 
 [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Checkpoint-LIBERO--Plus-ffcc00.svg)](https://huggingface.co/WhitemainJoey/GoWAM/tree/main/libero_plus)
