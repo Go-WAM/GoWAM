@@ -4,10 +4,11 @@
 
 ### World Action Models with Subgoal Imagination
 
+[![Project Page](https://img.shields.io/badge/🌐%20Project-Page-blue.svg)](https://go-wam.github.io/)
+[![Paper](https://img.shields.io/badge/📄%20Paper-arXiv-b31b1b.svg)](#)
 [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Checkpoint-LIBERO--Plus-ffcc00.svg)](https://huggingface.co/WhitemainJoey/GoWAM/tree/main/libero_plus)
 [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Checkpoint-RoboDojo-ffcc00.svg)](https://huggingface.co/WhitemainJoey/GoWAM/tree/main/robodojo)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-
 <img src="assets/teaser.png" alt="GoWAM subgoal imagination, simulation benchmarks, and real-world manipulation" width="100%">
 
 </div>
