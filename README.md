@@ -23,6 +23,11 @@ This repository provides GoWAM model code, training recipes, and evaluation
 tools for **LIBERO-Plus** and **RoboDojo**. Both checkpoints and their normalization
 statistics are hosted in [WhitemainJoey/GoWAM](https://huggingface.co/WhitemainJoey/GoWAM).
 
+<a id="news"></a>
+## 📰 News
+
+- **[Coming Soon]** Our paper will be available on arXiv.
+
 <a id="contents"></a>
 ## 📚 Contents
 
